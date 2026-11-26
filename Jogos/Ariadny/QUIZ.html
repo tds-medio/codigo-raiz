@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAÍZES | Uma Jornada pela História</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
+:root {
+    --black:#17130f;
+    --brown:#513020;
+    --orange:#d87935;
+    --gold:#eab85e;
+    --cream:#f5ead6;
+    --green:#566c43;
+    --red:#a94235;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:'DM Sans',sans-serif;
+    background:#201811;
+    color:var(--cream);
+    min-height:100vh;
+}
+
+button {font-family:inherit;}
+
+header {
+    height:75px;
+    padding:0 7%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:#17130f;
+    border-bottom:1px solid #ffffff18;
+}
+
+.logo {
+    font-family:'Playfair Display',serif;
+    font-size:27px;
+    letter-spacing:4px;
+    font-weight:800;
+    color:#e8b765;
+}
+
+.logo span {color:#fff0d7;}
+
+nav {
+    display:flex;
+    gap:25px;
+    color:#c8b69b;
+    font-size:13px;
+}
+
+nav a {
+    color:inherit;
+    text-decoration:none;
+}
+
+nav a:hover {color:var(--gold);}
+
+.hero {
+    position:relative;
+    overflow:hidden;
+    min-height:420px;
+    display:flex;
+    align-items:center;
+    padding:65px 10%;
+    background:
+      radial-gradient(ellipse at 85% 30%,#a44e2766,transparent 40%),
+      linear-gradient(115deg,#29180f,#66351f 55%,#382016);
+}
+
+.hero:before {
+    content:"";
+    position:absolute;
+    inset:0;
+    opacity:.13;
+    background-image:
+      repeating-linear-gradient(45deg,transparent 0 18px,#e6b65a 19px 21px,transparent 22px 38px),
+      repeating-linear-gradient(-45deg,transparent 0 18px,#e6b65a 19px 21px,transparent 22px 38px);
+    mask-image:linear-gradient(90deg,black,transparent 85%);
+}
+
+.hero-content {
+    position:relative;
+    max-width:650px;
+    z-index:1;
+}
+
+.tag {
+    color:#efc16d;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:3px;
+    text-transform:uppercase;
+}
+
+.hero h1 {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(42px,7vw,76px);
+    line-height:1.05;
+    margin:18px 0;
+}
+
+.hero h1 span {color:#e8ad52;}
+
+.hero p {
+    max-width:520px;
+    color:#e1cbb0;
+    line-height:1.8;
+    font-size:15px;
+}
+
+.primary {
+    background:#e5a74e;
+    color:#24170f;
+    padding:15px 26px;
+    border:0;
+    border-radius:5px;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+    margin-top:28px;
+    transition:.2s;
+}
+
+.primary:hover {
+    background:#ffcc78;
+    transform:translateY(-3px);
+}
+
+.hero-symbol {
+    position:absolute;
+    right:10%;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:clamp(110px,20vw,230px);
+    opacity:.85;
+    filter:drop-shadow(0 15px 25px #0008);
+}
+
+main {
+    max-width:1150px;
+    margin:auto;
+    padding:55px 25px;
+}
+
+.section-title {
+    font-family:'Playfair Display',serif;
+    font-size:31px;
+    margin-bottom:8px;
+}
+
+.subtitle {
+    color:#bba991;
+    font-size:14px;
+    margin-bottom:27px;
+    line-height:1.7;
+}
+
+.cards {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.card {
+    background:#30231a;
+    border:1px solid #ffffff13;
+    border-radius:9px;
+    padding:25px;
+    min-height:190px;
+    transition:.25s;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+    border-color:#d99b4e;
+}
+
+.card .emoji {font-size:32px;}
+
+.card h3 {
+    margin:15px 0 8px;
+    font-family:'Playfair Display',serif;
+    font-size:20px;
+}
+
+.card p {
+    color:#bba991;
+    line-height:1.6;
+    font-size:13px;
+}
+
+.game-section {
+    margin-top:65px;
+    padding:35px;
+    border-radius:12px;
+    background:#f2e6d0;
+    color:#332218;
+    position:relative;
+    overflow:hidden;
+}
+
+.game-section:after {
+    content:"✳";
+    position:absolute;
+    right:-20px;
+    top:-65px;
+    font-size:220px;
+    color:#b16b3440;
+    pointer-events:none;
+}
+
+.game-top {
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.game-top h2 {
+    font-family:'Playfair Display',serif;
+    font-size:29px;
+}
+
+.score {
+    background:#543321;
+    color:#ffe4b0;
+    padding:10px 17px;
+    border-radius:30px;
+    font-weight:800;
+}
+
+.progress-bg {
+    background:#d6c8ad;
+    height:9px;
+    border-radius:20px;
+    margin:20px 0;
+    overflow:hidden;
+}
+
+.progress {
+    background:#b66c36;
+    height:100%;
+    width:0%;
+    transition:.4s;
+}
+
+#phase {
+    color:#98602e;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:2px;
+    margin:20px 0 12px;
+}
+
+#question {
+    font-family:'Playfair Display',serif;
+    font-size:25px;
+    line-height:1.4;
+    margin-bottom:23px;
+    position:relative;
+    z-index:1;
+}
+
+.answers {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    position:relative;
+    z-index:1;
+}
+
+.answer {
+    text-align:left;
+    border:2px solid #d6c5a8;
+    border-radius:7px;
+    background:#fffaf0;
+    padding:16px;
+    color:#443122;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:700;
+    transition:.2s;
+}
+
+.answer:hover:not(:disabled) {
+    border-color:#b66c36;
+    background:#f6dfbd;
+}
+
+.answer:disabled {cursor:default;}
+
+.answer.correct {
+    background:#dcebd2;
+    border-color:#57834d;
+}
+
+.answer.wrong {
+    background:#f3d4ca;
+    border-color:#a94235;
+}
+
+#feedback {
+    display:none;
+    padding:17px;
+    background:#e3d3b7;
+    border-left:4px solid #b66c36;
+    margin-top:20px;
+    line-height:1.6;
+    font-size:14px;
+    position:relative;
+    z-index:1;
+}
+
+#next {
+    display:none;
+    background:#53321f;
+    color:#fff1d9;
+    border:0;
+    padding:13px 25px;
+    margin-top:20px;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:800;
+}
+
+#next:hover {background:#8b512e;}
+
+#result {
+    display:none;
+    text-align:center;
+    padding:35px 10px;
+    position:relative;
+    z-index:1;
+}
+
+#result .medal {font-size:65px;}
+
+#result h2 {
+    font-family:'Playfair Display',serif;
+    font-size:32px;
+    margin:15px;
+}
+
+#result p {line-height:1.8;}
+
+.final-quote {
+    margin-top:65px;
+    text-align:center;
+    padding:50px 20px;
+    background:linear-gradient(130deg,#603a24,#301c14);
+    border-radius:10px;
+    position:relative;
+    overflow:hidden;
+}
+
+.final-quote h2 {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(25px,4vw,39px);
+    color:#f2c16b;
+    max-width:750px;
+    margin:auto;
+    line-height:1.4;
+}
+
+.final-quote p {
+    margin-top:17px;
+    color:#d9c1a4;
+    font-size:13px;
+}
+
+footer {
+    padding:30px;
+    text-align:center;
+    color:#a9967d;
+    font-size:12px;
+    border-top:1px solid #ffffff17;
+}
+
+@media(max-width:700px) {
+    nav {display:none;}
+    .hero-symbol {opacity:.2;right:0;}
+    .cards {grid-template-columns:1fr;}
+    .answers {grid-template-columns:1fr;}
+    .game-section {padding:22px 16px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">vigor<span>.</span></div>
+    <nav>
+        <a href="#inicio">Início</a>
+        <a href="#historia">Conhecimento</a>
+        <a href="#jogo">Jogar</a>
+    </nav>
+</header>
+
+<section class="hero" id="inicio">
+    <div class="hero-content">
+        <div class="tag">20 de novembro · Consciência Negra</div>
+
+        <h1>Conhecer o passado.<br>
+        <span>Transformar o futuro.</span></h1>
+
+        <p>
+            Uma jornada de conhecimento, cultura e ancestralidade.
+            Descubra histórias, reconheça contribuições e valorize
+            a importância da cultura afro-brasileira.
+        </p>
+
+        <button class="primary" onclick="startGame()">
+            COMEÇAR JORNADA →
+        </button>
+    </div>
+
+    <div class="hero-symbol">✊🏿</div>
+</section>
+
+<main>
+
+<section id="historia">
+    <div class="tag">Conhecimento e identidade</div>
+    <h2 class="section-title">Muito além de uma data.</h2>
+
+    <p class="subtitle">
+        A Consciência Negra é um convite à reflexão sobre história,
+        identidade, resistência, igualdade e valorização cultural.
+    </p>
+
+    <div class="cards">
+        <div class="card">
+            <div class="emoji">✊🏿</div>
+            <h3>Resistência</h3>
+            <p>
+                Conhecer as lutas históricas da população negra
+                é reconhecer a busca por liberdade e direitos.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🥁</div>
+            <h3>Cultura</h3>
+            <p>
+                Música, dança, culinária, arte e tradições africanas
+                fazem parte da formação da cultura brasileira.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🌍</div>
+            <h3>Ancestralidade</h3>
+            <p>
+                Valorizar as raízes africanas é preservar memórias,
+                histórias, conhecimentos e identidades.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="game-section" id="jogo">
+
+    <div class="game-top">
+        <div>
+            <div class="tag">Desafio educativo</div>
+            <h2>Teste seus conhecimentos</h2>
+        </div>
+
+        <div class="score">
+            ⭐ Pontos: <span id="points">0</span>
+        </div>
+    </div>
+
+    <div class="progress-bg">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div id="quiz">
+        <div id="phase">FASE 01 · HISTÓRIA</div>
+
+        <h3 id="question">
+            Prepare-se para iniciar sua jornada!
+        </h3>
+
+        <div class="answers" id="answers"></div>
+
+        <div id="feedback"></div>
+
+        <button id="next" onclick="nextQuestion()">
+            PRÓXIMA PERGUNTA →
+        </button>
+    </div>
+
+    <div id="result">
+        <div class="medal">🏆</div>
+        <h2>Jornada concluída!</h2>
+        <p id="resultText"></p>
+        <button class="primary" onclick="restartGame()">
+            JOGAR NOVAMENTE ↻
+        </button>
+    </div>
+
+</section>
+
+<section class="final-quote">
+    <h2>
+        "A história de um povo não deve ser esquecida,
+        mas conhecida, respeitada e valorizada."
+    </h2>
+    <p>RESPEITO · IGUALDADE · IDENTIDADE · CULTURA</p>
+</section>
+
+</main>
+
+<footer>
+    vigor © 2026 — Uma jornada pela história e pela cultura afro-brasileira.
+</footer>
+
+<script>
+
+const questions = [
+{
+    phase:"FASE 01 · HISTÓRIA",
+    question:"Por que o dia 20 de novembro é importante no Brasil?",
+    answers:[
+        "É uma data dedicada apenas à música.",
+        "Marca o Dia Nacional de Zumbi e da Consciência Negra.",
+        "É o aniversário da independência do Brasil.",
+        "É uma data comemorativa da agricultura."
+    ],
+    correct:1,
+    explanation:"O dia 20 de novembro homenageia Zumbi dos Palmares e representa a reflexão sobre a história, a resistência e os direitos da população negra."
+},
+{
+    phase:"FASE 01 · HISTÓRIA",
+    question:"Quem foi Zumbi dos Palmares?",
+    answers:[
+        "Um escritor português.",
+        "Um imperador africano do Egito.",
+        "Uma liderança do Quilombo dos Palmares.",
+        "Um explorador europeu."
+    ],
+    correct:2,
+    explanation:"Zumbi foi uma importante liderança do Quilombo dos Palmares, símbolo da resistência contra a escravidão."
+},
+{
+    phase:"FASE 02 · PERSONALIDADES",
+    question:"Quem foi Dandara dos Palmares?",
+    answers:[
+        "Uma liderança associada à resistência de Palmares.",
+        "Uma rainha da Inglaterra.",
+        "Uma artista do cinema francês.",
+        "Uma cientista da Antiguidade."
+    ],
+    correct:0,
+    explanation:"Dandara é lembrada por sua participação na resistência de Palmares e representa a força das mulheres negras na história."
+},
+{
+    phase:"FASE 02 · PERSONALIDADES",
+    question:"Qual escritora brasileira registrou a realidade das comunidades pobres em seu diário Quarto de Despejo?",
+    answers:[
+        "Clarice Lispector.",
+        "Carolina Maria de Jesus.",
+        "Cecília Meireles.",
+        "Rachel de Queiroz."
+    ],
+    correct:1,
+    explanation:"Carolina Maria de Jesus foi uma escritora negra brasileira. Sua obra Quarto de Despejo tornou-se uma referência da literatura brasileira."
+},
+{
+    phase:"FASE 03 · CULTURA",
+    question:"Qual manifestação cultural brasileira possui forte influência africana?",
+    answers:[
+        "Capoeira.",
+        "Valsa europeia.",
+        "Flamenco espanhol.",
+        "Balé clássico francês."
+    ],
+    correct:0,
+    explanation:"A capoeira é uma expressão cultural afro-brasileira que reúne luta, dança, música, história e resistência."
+},
+{
+    phase:"FASE 03 · CULTURA",
+    question:"O que a ancestralidade representa?",
+    answers:[
+        "Somente o local onde alguém nasceu.",
+        "Apenas as tradições modernas.",
+        "A ligação com antepassados, memórias e origens.",
+        "Uma característica exclusiva de uma região."
+    ],
+    correct:2,
+    explanation:"Ancestralidade envolve as raízes, os conhecimentos, as memórias e as tradições transmitidas entre gerações."
+},
+{
+    phase:"FASE 04 · CONSCIÊNCIA",
+    question:"O que significa combater o racismo?",
+    answers:[
+        "Ignorar as diferenças culturais.",
+        "Promover respeito, igualdade e combater a discriminação racial.",
+        "Evitar conhecer outras culturas.",
+        "Tratar a discriminação como algo normal."
+    ],
+    correct:1,
+    explanation:"Combater o racismo significa enfrentar atitudes e estruturas discriminatórias e defender os direitos e a dignidade de todas as pessoas."
+},
+{
+    phase:"FASE 04 · CONSCIÊNCIA",
+    question:"Por que estudar a história e a cultura afro-brasileira é importante?",
+    answers:[
+        "Porque é importante somente em novembro.",
+        "Porque ajuda a reconhecer contribuições históricas e combater preconceitos.",
+        "Porque substitui o estudo de outras culturas.",
+        "Porque faz parte apenas das tradições antigas."
+    ],
+    correct:1,
+    explanation:"Conhecer essa história amplia o conhecimento, valoriza a diversidade e ajuda a enfrentar o racismo durante todo o ano."
+}
+];
+
+let current=0;
+let points=0;
+let answered=false;
+
+function startGame() {
+    document.getElementById("jogo").scrollIntoView({
+        behavior:"smooth"
+    });
+    restartGame();
+}
+
+function restartGame() {
+    current=0;
+    points=0;
+    answered=false;
+
+    document.getElementById("quiz").style.display="block";
+    document.getElementById("result").style.display="none";
+
+    showQuestion();
+    document.getElementById("points").textContent=points;
+}
+
+function showQuestion() {
+    answered=false;
+
+    const q=questions[current];
+
+    document.getElementById("phase").textContent=q.phase;
+    document.getElementById("question").textContent=q.question;
+
+    document.getElementById("progress").style.width=
+        (current/questions.length*100)+"%";
+
+    document.getElementById("feedback").style.display="none";
+    document.getElementById("next").style.display="none";
+
+    const container=document.getElementById("answers");
+    container.innerHTML="";
+
+    q.answers.forEach((answer,index)=>{
+        const button=document.createElement("button");
+
+        button.className="answer";
+        button.textContent=String.fromCharCode(65+index)+") "+answer;
+
+        button.onclick=()=>checkAnswer(index,button);
+
+        container.appendChild(button);
+    });
+}
+
+function checkAnswer(index,button) {
+    if(answered) return;
+
+    answered=true;
+
+    const q=questions[current];
+    const buttons=document.querySelectorAll(".answer");
+
+    buttons.forEach((b,i)=>{
+        b.disabled=true;
+
+        if(i===q.correct) {
+            b.classList.add("correct");
+        }
+    });
+
+    const feedback=document.getElementById("feedback");
+
+    if(index===q.correct) {
+        points+=100;
+        feedback.innerHTML=
+            "✓ <b>Muito bem! Resposta correta!</b><br>"+q.explanation;
+    } else {
+        button.classList.add("wrong");
+        feedback.innerHTML=
+            "Continue aprendendo! A resposta correta está destacada.<br>"+q.explanation;
+    }
+
+    document.getElementById("points").textContent=points;
+
+    feedback.style.display="block";
+
+    document.getElementById("next").style.display="inline-block";
+
+    document.getElementById("next").textContent=
+        current===questions.length-1 ?
+        "VER RESULTADO →" :
+        "PRÓXIMA PERGUNTA →";
+}
+
+function nextQuestion() {
+    current++;
+
+    if(current>=questions.length) {
+        finishGame();
+    } else {
+        showQuestion();
+    }
+}
+
+function finishGame() {
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("result").style.display="block";
+
+    document.getElementById("progress").style.width="100%";
+
+    let title="Você concluiu sua jornada!";
+    let detail="Continue descobrindo, estudando e valorizando a história.";
+
+    if(points===800) {
+        title="Conhecimento extraordinário!";
+        detail="Você demonstrou grande conhecimento sobre história, cultura e consciência negra.";
+    } else if(points>=500) {
+        title="Excelente jornada!";
+        detail="Você conhece muitos aspectos importantes da história e da cultura afro-brasileira.";
+    } else if(points>=200) {
+        title="Continue descobrindo!";
+        detail="Cada conhecimento adquirido é uma oportunidade de aprender e transformar.";
+    }
+
+    document.getElementById("resultText").innerHTML=
+        `<b>${title}</b><br><br>
+        Sua pontuação: <b>${points} / 800 pontos</b><br>
+        ${detail}<br><br>
+        O conhecimento é uma forma de valorizar histórias e construir um futuro melhor.`;
+}
+
+</script>
+
+</body>
+</html>

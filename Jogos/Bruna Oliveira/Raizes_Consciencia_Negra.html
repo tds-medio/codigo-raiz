@@ -1,0 +1,853 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raízes | O Caminho da Liberdade</title>
+
+<style>
+:root {
+  --black: #201610;
+  --dark: #2c1d14;
+  --cream: #fff8ed;
+  --gold: #e4b64b;
+  --terracotta: #a94425;
+  --green: #355b43;
+  --text: #211711;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--text);
+}
+
+/* NAVEGAÇÃO */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 7%;
+  background: var(--black);
+  color: var(--cream);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.logo span {
+  color: var(--gold);
+}
+
+.nav-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #c8b8a6;
+}
+
+/* PÁGINA INICIAL */
+
+.hero {
+  min-height: 650px;
+  background: var(--black);
+  color: var(--cream);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 70px 25px 100px;
+}
+
+.hero-content {
+  max-width: 720px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-symbol {
+  font-size: 52px;
+  color: var(--gold);
+  margin-bottom: 15px;
+}
+
+.hero-label {
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 4px;
+  font-weight: bold;
+}
+
+.hero h1 {
+  font-size: clamp(60px, 11vw, 112px);
+  letter-spacing: 9px;
+  line-height: 1;
+  margin: 22px 0 12px;
+  color: var(--cream);
+}
+
+.hero h2 {
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: 400;
+  color: var(--gold);
+  margin: 0 0 25px;
+}
+
+.hero-description {
+  max-width: 520px;
+  margin: 0 auto;
+  font-size: 17px;
+  line-height: 1.8;
+  color: #d6c5b3;
+}
+
+.start-button {
+  margin-top: 35px;
+  padding: 17px 34px;
+  border: none;
+  border-radius: 50px;
+  background: var(--gold);
+  color: var(--black);
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.start-button:hover {
+  background: #f4d477;
+  transform: translateY(-3px);
+}
+
+.start-button span {
+  margin-left: 12px;
+  font-size: 20px;
+}
+
+.hero-info {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 28px;
+  color: #b9a999;
+  font-size: 13px;
+}
+
+.hero-bottom {
+  position: absolute;
+  bottom: 25px;
+  left: 7%;
+  right: 7%;
+  display: flex;
+  justify-content: space-between;
+  color: #a99a89;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.circle {
+  position: absolute;
+  border: 1px solid #e4b64b30;
+  border-radius: 50%;
+}
+
+.circle-one {
+  width: 400px;
+  height: 400px;
+  left: -200px;
+  top: -180px;
+}
+
+.circle-two {
+  width: 550px;
+  height: 550px;
+  right: -300px;
+  bottom: -300px;
+}
+
+.decorative-star {
+  position: absolute;
+  color: #e4b64b25;
+  font-size: 160px;
+  right: 8%;
+  top: 10%;
+}
+
+/* CONTEÚDO DO JOGO */
+
+main {
+  width: 90%;
+  max-width: 850px;
+  margin: 35px auto;
+}
+
+.game-card {
+  display: none;
+  background: #fffdf8;
+  border: 1px solid #ead9c6;
+  border-radius: 22px;
+  padding: 30px;
+  box-shadow: 0 10px 35px #39201010;
+}
+
+.game-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-weight: bold;
+  margin-bottom: 18px;
+}
+
+.category {
+  background: #f5e8d6;
+  padding: 9px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  color: #4c3020;
+}
+
+.progress {
+  height: 10px;
+  background: #ead9c6;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 25px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: var(--terracotta);
+  transition: width 0.3s;
+}
+
+#question {
+  font-size: 27px;
+  line-height: 1.4;
+  margin: 25px 0;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.answer {
+  background: #fffaf2;
+  color: #211711;
+  border: 2px solid #ead9c6;
+  border-radius: 14px;
+  padding: 17px;
+  min-height: 75px;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.answer:hover:not(:disabled) {
+  border-color: var(--terracotta);
+  background: #fff0df;
+}
+
+.answer:disabled {
+  color: #211711;
+  cursor: default;
+}
+
+.answer.correct {
+  background: #e8f4e9;
+  border-color: #2e7547;
+}
+
+.answer.wrong {
+  background: #fbe9e3;
+  border-color: #b8442a;
+}
+
+.feedback {
+  display: none;
+  margin-top: 20px;
+  padding: 17px;
+  border-radius: 13px;
+  line-height: 1.6;
+}
+
+.feedback.show {
+  display: block;
+}
+
+.feedback.good {
+  background: #e8f4e9;
+  color: #245a36;
+}
+
+.feedback.bad {
+  background: #fbe9e3;
+  color: #82321f;
+}
+
+.next-button {
+  display: none;
+  margin-top: 22px;
+  padding: 14px 25px;
+  border: none;
+  border-radius: 30px;
+  background: var(--gold);
+  color: var(--black);
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.next-button:hover {
+  background: #f2d276;
+}
+
+/* RESULTADO */
+
+.result-card {
+  display: none;
+  background: #fffdf8;
+  border: 1px solid #ead9c6;
+  border-radius: 22px;
+  padding: 40px 25px;
+  text-align: center;
+}
+
+.result-symbol {
+  font-size: 65px;
+  color: var(--gold);
+}
+
+.result-card h2 {
+  color: var(--terracotta);
+  font-size: 36px;
+}
+
+.result-card p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #57483c;
+}
+
+.result-score {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--black);
+}
+
+.restart-button {
+  margin-top: 20px;
+  padding: 15px 28px;
+  border: none;
+  border-radius: 30px;
+  background: var(--gold);
+  color: var(--black);
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* RODAPÉ */
+
+footer {
+  background: var(--black);
+  color: #b9a999;
+  padding: 28px 7%;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.8;
+  letter-spacing: 1px;
+}
+
+/* RESPONSIVO */
+
+@media (max-width: 600px) {
+  .hero {
+    min-height: 600px;
+  }
+
+  .hero h1 {
+    letter-spacing: 4px;
+  }
+
+  .hero-bottom {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .answers {
+    grid-template-columns: 1fr;
+  }
+
+  .game-card {
+    padding: 20px;
+  }
+
+  #question {
+    font-size: 22px;
+  }
+
+  .navbar {
+    padding: 18px 5%;
+  }
+
+  .nav-label {
+    font-size: 9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+  <div class="logo">RAÍZES<span>.</span></div>
+  <div class="nav-label">HISTÓRIA • CULTURA • RESISTÊNCIA</div>
+</nav>
+
+<!-- PÁGINA INICIAL -->
+
+<section class="hero" id="home">
+
+  <div class="circle circle-one"></div>
+  <div class="circle circle-two"></div>
+  <div class="decorative-star">✦</div>
+
+  <div class="hero-content">
+
+    <div class="hero-symbol">✦</div>
+
+    <div class="hero-label">
+      CONHECER É RECONHECER
+    </div>
+
+    <h1>RAÍZES</h1>
+
+    <h2>O Caminho da Liberdade</h2>
+
+    <p class="hero-description">
+      Uma jornada pela história, pela cultura e pelas
+      contribuições da população negra no Brasil.
+      Descubra histórias de resistência, conhecimento
+      e transformação.
+    </p>
+
+    <button class="start-button" onclick="startGame()">
+      Iniciar jornada <span>→</span>
+    </button>
+
+    <div class="hero-info">
+      <span>10 perguntas</span>
+      <span>•</span>
+      <span>100 pontos por acerto</span>
+      <span>•</span>
+      <span>Aprenda jogando</span>
+    </div>
+
+  </div>
+
+  <div class="hero-bottom">
+    <span>20 DE NOVEMBRO</span>
+    <span>CONSCIÊNCIA NEGRA</span>
+  </div>
+
+</section>
+
+<main>
+
+  <!-- JOGO -->
+
+  <section class="game-card" id="game">
+
+    <div class="game-top">
+      <span class="category" id="category">
+        HISTÓRIA
+      </span>
+
+      <span>
+        ⭐ <span id="score">0</span> pontos
+      </span>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <div id="stage">Pergunta 1 de 10</div>
+
+    <h3 id="question"></h3>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <button class="next-button" id="nextButton"
+      onclick="nextQuestion()">
+      Próxima pergunta →
+    </button>
+
+  </section>
+
+  <!-- RESULTADO -->
+
+  <section class="result-card" id="finish">
+
+    <div class="result-symbol">✦</div>
+
+    <div class="hero-label">
+      JORNADA CONCLUÍDA
+    </div>
+
+    <h2 id="finishTitle">Parabéns!</h2>
+
+    <p id="finishText"></p>
+
+    <div class="result-score" id="finalScore"></div>
+
+    <button class="restart-button" onclick="restartGame()">
+      Jogar novamente ↻
+    </button>
+
+  </section>
+
+</main>
+
+<footer>
+  RAÍZES — O CAMINHO DA LIBERDADE<br>
+  Consciência Negra é memória, valorização,
+  respeito e compromisso durante todo o ano.
+</footer>
+
+<script>
+const questions = [
+
+  {
+    category: "História e resistência",
+    question: "O Quilombo dos Palmares foi conhecido principalmente como:",
+    answers: [
+      "Uma cidade fundada por comerciantes portugueses",
+      "Uma comunidade de resistência à escravidão",
+      "Uma escola de navegação",
+      "Uma fazenda de café"
+    ],
+    correct: 1,
+    explanation:
+      "Palmares foi uma importante comunidade formada por pessoas negras que resistiam à escravidão e construíam formas próprias de organização."
+  },
+
+  {
+    category: "Personagens históricos",
+    question: "Quem foi Zumbi dos Palmares?",
+    answers: [
+      "Um líder da resistência de Palmares",
+      "Um imperador do Brasil",
+      "O primeiro presidente brasileiro",
+      "Um explorador europeu"
+    ],
+    correct: 0,
+    explanation:
+      "Zumbi tornou-se símbolo da resistência negra. O Dia da Consciência Negra é celebrado em 20 de novembro, data de sua morte em 1695."
+  },
+
+  {
+    category: "Personagens históricos",
+    question: "Dandara dos Palmares é lembrada por sua atuação:",
+    answers: [
+      "Na defesa e resistência de Palmares",
+      "Na criação da primeira televisão",
+      "Como princesa de Portugal",
+      "Na fundação da capital Brasília"
+    ],
+    correct: 0,
+    explanation:
+      "Dandara é reconhecida como uma liderança importante na luta e na defesa do Quilombo dos Palmares."
+  },
+
+  {
+    category: "Abolição e cidadania",
+    question: "Em que ano foi assinada a Lei Áurea?",
+    answers: [
+      "1822",
+      "1888",
+      "1500",
+      "1930"
+    ],
+    correct: 1,
+    explanation:
+      "A Lei Áurea foi assinada em 13 de maio de 1888. A abolição não garantiu, por si só, igualdade ou reparação à população negra."
+  },
+
+  {
+    category: "Literatura",
+    question: "Carolina Maria de Jesus ficou conhecida por escrever sobre:",
+    answers: [
+      "A vida cotidiana e a desigualdade social",
+      "A navegação espacial",
+      "A mitologia nórdica",
+      "A história dos reis franceses"
+    ],
+    correct: 0,
+    explanation:
+      "Em Quarto de Despejo, Carolina registrou o cotidiano, a pobreza e a luta pela sobrevivência, com uma voz literária marcante."
+  },
+
+  {
+    category: "Literatura",
+    question: "Machado de Assis, um dos maiores escritores brasileiros, era:",
+    answers: [
+      "Um escritor negro, nascido no Rio de Janeiro",
+      "Um poeta português do século XVII",
+      "Um líder da Independência",
+      "Um músico do século XXI"
+    ],
+    correct: 0,
+    explanation:
+      "Machado de Assis nasceu no Rio de Janeiro em 1839 e é reconhecido como um dos nomes fundamentais da literatura brasileira."
+  },
+
+  {
+    category: "Cultura afro-brasileira",
+    question: "A capoeira é uma expressão cultural afro-brasileira que combina:",
+    answers: [
+      "Luta, música, movimento e tradição",
+      "Somente corrida e natação",
+      "Apenas teatro de sombras",
+      "Somente pintura em tela"
+    ],
+    correct: 0,
+    explanation:
+      "A capoeira reúne elementos de luta, dança, música e comunidade, desenvolvidos por pessoas negras no Brasil."
+  },
+
+  {
+    category: "Consciência Negra",
+    question: "Por que o dia 20 de novembro foi escolhido como Dia da Consciência Negra?",
+    answers: [
+      "Por marcar a chegada da família real",
+      "Por ser associado à morte de Zumbi dos Palmares",
+      "Por ser o dia da assinatura da Lei Áurea",
+      "Por marcar a fundação de Salvador"
+    ],
+    correct: 1,
+    explanation:
+      "A data lembra Zumbi dos Palmares, morto em 20 de novembro de 1695, e destaca a resistência negra."
+  },
+
+  {
+    category: "Educação e direitos",
+    question: "O que determina a Lei nº 10.639, de 2003?",
+    answers: [
+      "Que todas as escolas ensinem somente história europeia",
+      "Que o ensino de História e Cultura Afro-Brasileira e Africana seja obrigatório",
+      "Que o Dia da Consciência Negra seja retirado do calendário",
+      "Que apenas universidades estudem a cultura africana"
+    ],
+    correct: 1,
+    explanation:
+      "A lei tornou obrigatório o ensino de História e Cultura Afro-Brasileira e Africana nas escolas de ensino fundamental e médio."
+  },
+
+  {
+    category: "Consciência e respeito",
+    question: "Qual atitude contribui para combater o racismo no cotidiano?",
+    answers: [
+      "Ignorar comentários racistas para evitar desconforto",
+      "Reconhecer o problema, não reproduzir preconceitos e apoiar atitudes respeitosas",
+      "Tratar o racismo como algo que não existe",
+      "Afirmar que história e cultura negras não são importantes"
+    ],
+    correct: 1,
+    explanation:
+      "Combater o racismo envolve aprender, questionar preconceitos, agir diante de discriminações e valorizar a diversidade."
+  }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let correctAnswers = 0;
+let answered = false;
+
+const $ = id => document.getElementById(id);
+
+function startGame() {
+  $("home").style.display = "none";
+  $("game").style.display = "block";
+  $("finish").style.display = "none";
+
+  currentQuestion = 0;
+  score = 0;
+  correctAnswers = 0;
+
+  showQuestion();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function showQuestion() {
+  answered = false;
+
+  const q = questions[currentQuestion];
+
+  $("category").textContent = q.category.toUpperCase();
+
+  $("stage").textContent =
+    `Pergunta ${currentQuestion + 1} de ${questions.length}`;
+
+  $("score").textContent = score;
+
+  $("progress").style.width =
+    `${(currentQuestion / questions.length) * 100}%`;
+
+  $("question").textContent = q.question;
+
+  $("answers").innerHTML = "";
+
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "";
+
+  $("nextButton").style.display = "none";
+
+  q.answers.forEach((answer, index) => {
+    const button = document.createElement("button");
+
+    button.className = "answer";
+
+    button.textContent =
+      String.fromCharCode(65 + index) + ") " + answer;
+
+    button.onclick = () => checkAnswer(index, button);
+
+    $("answers").appendChild(button);
+  });
+}
+
+function checkAnswer(index, selectedButton) {
+  if (answered) return;
+
+  answered = true;
+
+  const q = questions[currentQuestion];
+  const buttons = [...$("answers").children];
+
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
+
+  if (index === q.correct) {
+    score += 100;
+    correctAnswers++;
+
+    selectedButton.classList.add("correct");
+
+    $("feedback").className = "feedback show good";
+
+    $("feedback").innerHTML =
+      "<strong>Resposta correta! +100 pontos</strong><br>" +
+      q.explanation;
+
+  } else {
+    selectedButton.classList.add("wrong");
+
+    buttons[q.correct].classList.add("correct");
+
+    $("feedback").className = "feedback show bad";
+
+    $("feedback").innerHTML =
+      "<strong>Resposta incorreta.</strong><br>" +
+      q.explanation;
+  }
+
+  $("score").textContent = score;
+
+  $("nextButton").style.display = "inline-block";
+
+  if (currentQuestion === questions.length - 1) {
+    $("nextButton").textContent = "Ver resultado →";
+  } else {
+    $("nextButton").textContent = "Próxima pergunta →";
+  }
+}
+
+function nextQuestion() {
+  currentQuestion++;
+
+  if (currentQuestion >= questions.length) {
+    finishGame();
+    return;
+  }
+
+  showQuestion();
+}
+
+function finishGame() {
+  $("game").style.display = "none";
+  $("finish").style.display = "block";
+
+  $("progress").style.width = "100%";
+
+  $("finalScore").textContent =
+    `${score} pontos • ${correctAnswers} de ${questions.length} acertos`;
+
+  if (correctAnswers === questions.length) {
+    $("finishTitle").textContent = "Jornada brilhante!";
+
+    $("finishText").textContent =
+      "Você demonstrou conhecimento e atenção. Continue descobrindo histórias, artistas, cientistas e lideranças negras que transformaram o Brasil.";
+
+  } else if (correctAnswers >= 5) {
+    $("finishTitle").textContent = "Uma jornada de descobertas!";
+
+    $("finishText").textContent =
+      "Você aprendeu bastante. Continue ampliando seus conhecimentos sobre a história e a cultura afro-brasileira.";
+
+  } else {
+    $("finishTitle").textContent = "Seu aprendizado continua!";
+
+    $("finishText").textContent =
+      "O mais importante é seguir aprendendo. Releia as explicações e tente novamente para descobrir mais sobre a história e a cultura afro-brasileira.";
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function restartGame() {
+  $("finish").style.display = "none";
+  $("home").style.display = "flex";
+  $("game").style.display = "none";
+
+  $("progress").style.width = "0%";
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+</script>
+
+</body>
+</html>

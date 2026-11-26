@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corrida da Liberdade - Consciência Negra</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,sans-serif; }
+
+  body {
+    background: linear-gradient(160deg, #0f1e17 0%, #1e3a2f 60%, #2a4a3a 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px;
+    overflow:hidden;
+  }
+
+  .game-wrapper {
+    width:100%;
+    max-width:900px;
+    background:#0b1812;
+    border-radius:24px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.6), 0 0 0 3px #c49a3c;
+    overflow:hidden;
+    position:relative;
+  }
+
+  /* HUD */
+  .hud {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 20px;
+    background:linear-gradient(90deg,#1e3a2f,#2a4a3a);
+    color:#f9f3e7;
+    font-weight:700;
+    font-size:1.05rem;
+    border-bottom:3px solid #c49a3c;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .hud-item { display:flex; align-items:center; gap:6px; }
+  .hud-badge {
+    background:#c49a3c;
+    color:#0b1812;
+    padding:3px 12px;
+    border-radius:30px;
+    font-size:0.95rem;
+    font-weight:800;
+  }
+  .hearts { letter-spacing:1px; font-size:1.1rem; }
+
+  .goal-bar-wrap {
+    padding:8px 20px 10px;
+    background:#132a20;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    border-bottom:2px solid #1e3a2f;
+  }
+  .goal-label {
+    color:#c49a3c;
+    font-size:0.8rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    white-space:nowrap;
+  }
+  .goal-bar {
+    flex:1;
+    height:14px;
+    background:#0b1812;
+    border-radius:20px;
+    overflow:hidden;
+    border:1px solid #2a4a3a;
+    position:relative;
+  }
+  .goal-fill {
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#e05a3a,#c49a3c,#e0c060);
+    border-radius:20px;
+    transition:width 0.3s ease;
+    box-shadow:0 0 10px rgba(196,154,60,0.5);
+  }
+  .goal-pts {
+    color:#f9f3e7;
+    font-size:0.8rem;
+    font-weight:800;
+    white-space:nowrap;
+    min-width:70px;
+    text-align:right;
+  }
+
+  #gameCanvas {
+    display:block;
+    width:100%;
+    height:auto;
+    background:#1a2e24;
+    touch-action:none;
+  }
+
+  /* Overlays */
+  .overlay {
+    position:absolute;
+    inset:0;
+    background:rgba(11,24,18,0.95);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:24px 18px;
+    z-index:10;
+    backdrop-filter:blur(4px);
+    overflow-y:auto;
+  }
+  .overlay.hidden { display:none; }
+
+  .overlay h1 {
+    font-size:clamp(1.6rem,5vw,2.6rem);
+    color:#c49a3c;
+    margin-bottom:6px;
+    text-shadow:0 3px 0 #0b1812;
+    line-height:1.1;
+  }
+  .overlay h1 span { color:#e05a3a; }
+  .overlay p {
+    color:#f9f3e7;
+    font-size:1rem;
+    max-width:520px;
+    line-height:1.5;
+    margin-bottom:14px;
+  }
+
+  .legend {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin:10px 0 16px;
+  }
+  .legend-item {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:#f9f3e7;
+    font-size:0.85rem;
+    background:rgba(196,154,60,0.12);
+    padding:6px 14px;
+    border-radius:30px;
+    border:1px solid rgba(196,154,60,0.3);
+  }
+  .legend-icon { font-size:1.2rem; }
+
+  .btn {
+    padding:14px 40px;
+    border:none;
+    border-radius:50px;
+    font-size:1.05rem;
+    font-weight:800;
+    cursor:pointer;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    transition:all 0.2s;
+    background:#e05a3a;
+    color:#fff;
+    box-shadow:0 6px 0 #8b2e1c;
+    margin:4px;
+  }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 8px 0 #8b2e1c; background:#c94e30; }
+  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 #8b2e1c; }
+  .btn-gold {
+    background:#c49a3c; color:#0b1812; box-shadow:0 6px 0 #8e6f2e;
+  }
+  .btn-gold:hover { background:#d4aa4a; box-shadow:0 8px 0 #8e6f2e; }
+  .btn-small { padding:10px 24px; font-size:0.9rem; }
+
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+
+  .final-score {
+    font-size:1.7rem;
+    font-weight:800;
+    color:#c49a3c;
+    background:rgba(196,154,60,0.15);
+    padding:8px 30px;
+    border-radius:40px;
+    margin:12px 0;
+    border:2px solid #c49a3c;
+  }
+
+  .controls-hint {
+    color:#9ab0a3;
+    font-size:0.8rem;
+    margin-top:12px;
+  }
+  .controls-hint kbd {
+    background:#1e3a2f;
+    border:1px solid #c49a3c;
+    border-radius:6px;
+    padding:2px 8px;
+    color:#f9f3e7;
+    font-weight:700;
+  }
+
+  .goal-note {
+    color:#e0c060;
+    font-size:0.9rem;
+    font-weight:700;
+    margin-bottom:10px;
+    background:rgba(224,192,96,0.1);
+    padding:6px 18px;
+    border-radius:20px;
+    border:1px dashed rgba(224,192,96,0.4);
+  }
+
+  .coins-line {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(196,154,60,0.15);
+    border:2px solid #c49a3c;
+    border-radius:30px;
+    padding:6px 20px;
+    color:#e0c060;
+    font-weight:800;
+    font-size:1.1rem;
+    margin-bottom:12px;
+  }
+
+  /* ===== LOJA ===== */
+  .shop-overlay {
+    position:absolute;
+    inset:0;
+    background:rgba(11,24,18,0.97);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:20px 16px;
+    z-index:20;
+    overflow-y:auto;
+    backdrop-filter:blur(6px);
+  }
+  .shop-overlay.hidden { display:none; }
+
+  .shop-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    width:100%;
+    max-width:720px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .shop-title {
+    color:#c49a3c;
+    font-size:1.5rem;
+    font-weight:800;
+    text-shadow:0 2px 0 #0b1812;
+  }
+  .shop-coins {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(196,154,60,0.15);
+    border:2px solid #c49a3c;
+    border-radius:30px;
+    padding:6px 20px;
+    color:#e0c060;
+    font-weight:800;
+    font-size:1.05rem;
+  }
+  .shop-desc {
+    color:#9ab0a3;
+    font-size:0.88rem;
+    max-width:620px;
+    text-align:center;
+    margin-bottom:16px;
+    line-height:1.4;
+  }
+
+  .shop-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+    gap:14px;
+    width:100%;
+    max-width:720px;
+    margin-bottom:16px;
+  }
+
+  .shop-item {
+    background:linear-gradient(160deg, #1e3a2f, #16281f);
+    border:2px solid #2a4a3a;
+    border-radius:18px;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    transition:all 0.2s;
+    position:relative;
+    overflow:hidden;
+  }
+  .shop-item.owned {
+    border-color:#5fbf8b;
+    background:linear-gradient(160deg, #1e3a2f, #1a3328);
+  }
+  .shop-item.owned::after {
+    content:"✓ ADQUIRIDO";
+    position:absolute;
+    top:8px; right:8px;
+    background:#5fbf8b;
+    color:#0b1812;
+    font-size:0.6rem;
+    font-weight:800;
+    padding:2px 8px;
+    border-radius:10px;
+    letter-spacing:0.5px;
+  }
+  .shop-item.locked {
+    opacity:0.55;
+  }
+  .shop-item-icon {
+    font-size:2.8rem;
+    margin-bottom:6px;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  }
+  .shop-item-name {
+    color:#e0c060;
+    font-weight:800;
+    font-size:0.95rem;
+    margin-bottom:4px;
+    line-height:1.2;
+  }
+  .shop-item-effect {
+    color:#b8c8bd;
+    font-size:0.78rem;
+    line-height:1.35;
+    margin-bottom:10px;
+    min-height:44px;
+  }
+  .shop-item-price {
+    color:#e05a3a;
+    font-weight:800;
+    font-size:1rem;
+    margin-bottom:8px;
+  }
+  .shop-item-price.free {
+    color:#5fbf8b;
+  }
+  .buy-btn {
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:30px;
+    background:#c49a3c;
+    color:#0b1812;
+    font-weight:800;
+    font-size:0.85rem;
+    cursor:pointer;
+    transition:all 0.15s;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    box-shadow:0 4px 0 #8e6f2e;
+  }
+  .buy-btn:hover:not(:disabled) { background:#d4aa4a; transform:translateY(-1px); box-shadow:0 5px 0 #8e6f2e; }
+  .buy-btn:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 #8e6f2e; }
+  .buy-btn:disabled {
+    background:#2a4a3a;
+    color:#6a8075;
+    box-shadow:0 4px 0 #16281f;
+    cursor:not-allowed;
+  }
+
+  @media (max-width:520px) {
+    .hud { font-size:0.85rem; padding:8px 12px; }
+    .hud-badge { font-size:0.8rem; padding:2px 9px; }
+    .legend { gap:8px; }
+    .legend-item { font-size:0.75rem; padding:5px 10px; }
+    .goal-label { font-size:0.7rem; }
+    .goal-pts { font-size:0.7rem; min-width:55px; }
+    .shop-title { font-size:1.2rem; }
+    .shop-grid { grid-template-columns:1fr 1fr; gap:8px; }
+    .shop-item { padding:10px; }
+    .shop-item-icon { font-size:2rem; }
+    .shop-item-name { font-size:0.8rem; }
+    .shop-item-effect { font-size:0.7rem; min-height:38px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-wrapper">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-item">✊🏿 <span class="hud-badge" id="scoreVal">0</span></div>
+    <div class="hud-item hearts" id="heartsVal">❤️❤️❤️</div>
+    <div class="hud-item">🏃 <span class="hud-badge" id="levelVal">1</span></div>
+  </div>
+
+  <!-- Barra de meta -->
+  <div class="goal-bar-wrap">
+    <span class="goal-label">Meta</span>
+    <div class="goal-bar"><div class="goal-fill" id="goalFill"></div></div>
+    <span class="goal-pts" id="goalPts">0 / 500</span>
+  </div>
+
+  <!-- Canvas -->
+  <canvas id="gameCanvas" width="900" height="520"></canvas>
+
+  <!-- Tela inicial -->
+  <div class="overlay" id="startScreen">
+    <h1>Corrida da <span>Liberdade</span></h1>
+    <p>Ajude a personagem a chegar ao quilombo! Colete símbolos da cultura negra e desvie das correntes da opressão.</p>
+    <div class="goal-note">🎯 Meta: 500 pontos para vencer!</div>
+    <div class="coins-line">🪙 <span id="coinsStart">0</span> moedas</div>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-icon">🥁</span> Tambor +10</div>
+      <div class="legend-item"><span class="legend-icon">👑</span> Coroa +15</div>
+      <div class="legend-item"><span class="legend-icon">✊🏿</span> Punho +20</div>
+      <div class="legend-item"><span class="legend-icon">⛓️</span> Corrente -1 vida</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="startBtn">Começar a Corrida</button>
+      <button class="btn btn-gold" id="shopBtnStart">🛒 Loja</button>
+    </div>
+    <p class="controls-hint">Use <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> no teclado • ou arraste na tela</p>
+  </div>
+
+  <!-- Tela de fim -->
+  <div class="overlay hidden" id="endScreen">
+    <h1 id="endTitle">Fim da Corrida</h1>
+    <div class="final-score" id="endScore">0 pts</div>
+    <p id="endMessage"></p>
+    <div class="coins-line" style="margin-top:6px;">🪙 Total: <span id="coinsEnd">0</span> moedas</div>
+    <div class="btn-row">
+      <button class="btn btn-gold" id="restartBtn">Jogar Novamente</button>
+      <button class="btn" id="shopBtnEnd">🛒 Loja</button>
+    </div>
+  </div>
+
+  <!-- LOJA -->
+  <div class="shop-overlay hidden" id="shopScreen">
+    <div class="shop-header">
+      <div class="shop-title">🛒 Loja da Consciência</div>
+      <div class="shop-coins">🪙 <span id="coinsShop">0</span></div>
+    </div>
+    <div class="shop-desc">Gaste suas moedas em melhorias temáticas que fortalecem a personagem na próxima corrida. Cada item é comprado uma única vez e fica ativo para sempre.</div>
+    <div class="shop-grid" id="shopGrid"></div>
+    <div class="btn-row">
+      <button class="btn" id="shopBackBtn">← Voltar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= CONFIGURAÇÃO =================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+// Elementos HUD
+const scoreVal = document.getElementById('scoreVal');
+const heartsVal = document.getElementById('heartsVal');
+const levelVal = document.getElementById('levelVal');
+const goalFill = document.getElementById('goalFill');
+const goalPts = document.getElementById('goalPts');
+
+// Telas
+const startScreen = document.getElementById('startScreen');
+const endScreen = document.getElementById('endScreen');
+const shopScreen = document.getElementById('shopScreen');
+const endTitle = document.getElementById('endTitle');
+const endScore = document.getElementById('endScore');
+const endMessage = document.getElementById('endMessage');
+const coinsStart = document.getElementById('coinsStart');
+const coinsEnd = document.getElementById('coinsEnd');
+const coinsShop = document.getElementById('coinsShop');
+const shopGrid = document.getElementById('shopGrid');
+
+// ================= CONSTANTES =================
+const GOAL = 500;
+const MAX_TIME = 100;
+const STORAGE_KEY = 'corridaLiberdade_v1';
+
+// ================= ESTADO =================
+let gameRunning = false;
+let animationId = null;
+let score = 0;
+let lives = 3;
+let level = 1;
+let speed = 3.2;
+let spawnTimer = 0;
+let spawnInterval = 55;
+let frameCount = 0;
+let elapsedSeconds = 0;
+let hasShield = false;
+let itemMultiplier = 1;
+let playerSpeedBoost = 1;
+let magnetActive = false;
+let extraLives = 0;
+
+// Persistência
+let coins = 0;
+let upgrades = {
+  tambor: false,
+  coroa: false,
+  punho: false,
+  contas: false,
+  erva: false,
+  asas: false
+};
+
+// Jogador
+const player = {
+  x: W/2,
+  y: H - 90,
+  w: 52,
+  h: 64,
+  targetX: W/2,
+  speed: 9,
+  bob: 0
+};
+
+let items = [];
+let obstacles = [];
+let particles = [];
+
+const keys = { left:false, right:false };
+let dragging = false;
+
+// ================= ITENS DA LOJA =================
+const SHOP_ITEMS = [
+  {
+    id: 'tambor',
+    icon: '🥁',
+    name: 'Tambor de Ogum',
+    effect: 'Começa com +1 vida extra em cada partida.',
+    price: 150,
+    apply() { extraLives = 1; }
+  },
+  {
+    id: 'coroa',
+    icon: '👑',
+    name: 'Coroa de Dandara',
+    effect: 'Ímã: atrai itens próximos até você.',
+    price: 250,
+    apply() { magnetActive = true; }
+  },
+  {
+    id: 'punho',
+    icon: '✊🏿',
+    name: 'Punho da Resistência',
+    effect: 'Todos os itens valem +50% de pontos.',
+    price: 300,
+    apply() { itemMultiplier = 1.5; }
+  },
+  {
+    id: 'contas',
+    icon: '📿',
+    name: 'Contas de Candomblé',
+    effect: 'Escudo que absorve a primeira corrente de cada partida.',
+    price: 200,
+    apply() { hasShield = true; }
+  },
+  {
+    id: 'erva',
+    icon: '🌿',
+    name: 'Erva de Oxóssi',
+    effect: 'Sua personagem se move 30% mais rápido.',
+    price: 180,
+    apply() { playerSpeedBoost = 1.3; }
+  },
+  {
+    id: 'asas',
+    icon: '🕊️',
+    name: 'Asas de Zumbi',
+    effect: 'Correntes aparecem 20% menos vezes.',
+    price: 350,
+    apply() { /* aplicado no spawn */ }
+  }
+];
+
+// ================= PERSISTÊNCIA =================
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      coins = data.coins || 0;
+      upgrades = data.upgrades || upgrades;
+    }
+  } catch(e) { console.warn('Erro ao carregar', e); }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ coins, upgrades }));
+  } catch(e) { console.warn('Erro ao salvar', e); }
+}
+
+function applyUpgrades() {
+  extraLives = 0;
+  magnetActive = false;
+  itemMultiplier = 1;
+  hasShield = false;
+  playerSpeedBoost = 1;
+  SHOP_ITEMS.forEach(item => {
+    if (upgrades[item.id]) item.apply();
+  });
+}
+
+function updateCoinsUI() {
+  coinsStart.textContent = coins;
+  coinsEnd.textContent = coins;
+  coinsShop.textContent = coins;
+}
+
+// ================= LOJA =================
+function renderShop() {
+  shopGrid.innerHTML = '';
+  SHOP_ITEMS.forEach(item => {
+    const owned = upgrades[item.id];
+    const canAfford = coins >= item.price;
+    const div = document.createElement('div');
+    div.className = 'shop-item' + (owned ? ' owned' : (canAfford ? '' : ' locked'));
+    div.innerHTML = `
+      <div class="shop-item-icon">${item.icon}</div>
+      <div class="shop-item-name">${item.name}</div>
+      <div class="shop-item-effect">${item.effect}</div>
+      <div class="shop-item-price ${owned ? 'free' : ''}">${owned ? '✓ Adquirido' : '🪙 ' + item.price}</div>
+      <button class="buy-btn" data-id="${item.id}" ${owned || !canAfford ? 'disabled' : ''}>
+        ${owned ? 'Comprado' : (canAfford ? 'Comprar' : 'Sem saldo')}
+      </button>
+    `;
+    shopGrid.appendChild(div);
+  });
+
+  shopGrid.querySelectorAll('.buy-btn').forEach(btn => {
+    btn.addEventListener('click', () => buyItem(btn.dataset.id));
+  });
+}
+
+function buyItem(id) {
+  const item = SHOP_ITEMS.find(i => i.id === id);
+  if (!item || upgrades[id]) return;
+  if (coins < item.price) return;
+  coins -= item.price;
+  upgrades[id] = true;
+  saveData();
+  updateCoinsUI();
+  renderShop();
+}
+
+function openShop() {
+  renderShop();
+  updateCoinsUI();
+  shopScreen.classList.remove('hidden');
+}
+
+function closeShop() {
+  shopScreen.classList.add('hidden');
+  updateCoinsUI();
+}
+
+// ================= ENTRADA =================
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+});
+window.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+});
+
+function getCanvasX(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  return (clientX - rect.left) * (W / rect.width);
+}
+canvas.addEventListener('pointerdown', e => {
+  if (!gameRunning) return;
+  dragging = true;
+  player.targetX = getCanvasX(e.clientX);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!gameRunning || !dragging) return;
+  player.targetX = getCanvasX(e.clientX);
+});
+window.addEventListener('pointerup', () => dragging = false);
+window.addEventListener('pointercancel', () => dragging = false);
+
+// ================= BOTÕES =================
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('restartBtn').addEventListener('click', startGame);
+document.getElementById('shopBtnStart').addEventListener('click', openShop);
+document.getElementById('shopBtnEnd').addEventListener('click', openShop);
+document.getElementById('shopBackBtn').addEventListener('click', closeShop);
+
+// ================= FUNÇÕES DO JOGO =================
+function startGame() {
+  applyUpgrades();
+  score = 0;
+  lives = 3 + extraLives;
+  level = 1;
+  speed = 3.2;
+  spawnTimer = 0;
+  spawnInterval = 55;
+  frameCount = 0;
+  elapsedSeconds = 0;
+  items = [];
+  obstacles = [];
+  particles = [];
+  player.x = W/2;
+  player.targetX = W/2;
+  player.bob = 0;
+  player.speed = 9 * playerSpeedBoost;
+  shieldActive = hasShield;
+
+  updateHUD();
+  startScreen.classList.add('hidden');
+  endScreen.classList.add('hidden');
+  shopScreen.classList.add('hidden');
+  gameRunning = true;
+
+  if (animationId) cancelAnimationFrame(animationId);
+  gameLoop();
+}
+
+let shieldActive = false;
+
+function updateHUD() {
+  scoreVal.textContent = Math.floor(score);
+  heartsVal.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, (3 + extraLives) - lives));
+  levelVal.textContent = level;
+  const pct = Math.min(100, (score / GOAL) * 100);
+  goalFill.style.width = pct + '%';
+  goalPts.textContent = Math.floor(score) + ' / ' + GOAL;
+}
+
+function spawnItem() {
+  const types = [
+    { emoji:'🥁', value:10, color:'#c49a3c' },
+    { emoji:'👑', value:15, color:'#e0c060' },
+    { emoji:'✊🏿', value:20, color:'#e05a3a' }
+  ];
+  const t = types[Math.floor(Math.random() * types.length)];
+  items.push({
+    x: 40 + Math.random() * (W - 80),
+    y: -50,
+    r: 22,
+    emoji: t.emoji,
+    value: Math.round(t.value * itemMultiplier),
+    color: t.color,
+    wobble: Math.random() * Math.PI * 2
+  });
+}
+
+function spawnObstacle() {
+  obstacles.push({
+    x: 40 + Math.random() * (W - 80),
+    y: -50,
+    w: 46,
+    h: 46,
+    speed: speed * (0.9 + Math.random() * 0.4),
+    emoji: '⛓️'
+  });
+}
+
+function rectCircleCollide(rx, ry, rw, rh, cx, cy, cr) {
+  const closestX = Math.max(rx, Math.min(cx, rx + rw));
+  const closestY = Math.max(ry, Math.min(cy, ry + rh));
+  const dx = cx - closestX;
+  const dy = cy - closestY;
+  return dx*dx + dy*dy < cr*cr;
+}
+
+// ================= LOOP =================
+function gameLoop() {
+  if (!gameRunning) return;
+  frameCount++;
+  elapsedSeconds = frameCount / 60;
+
+  level = 1 + Math.floor(score / 80);
+  speed = 3.2 + (level - 1) * 0.85;
+  spawnInterval = Math.max(16, 55 - (level - 1) * 5.5);
+  let obstacleChance = Math.min(0.65, 0.22 + (level - 1) * 0.06);
+  if (upgrades.asas) obstacleChance *= 0.8;
+  const doubleObstacle = level >= 6 && Math.random() < 0.35;
+  const tripleObstacle = level >= 8 && Math.random() < 0.2;
+
+  if (keys.left) player.targetX -= player.speed;
+  if (keys.right) player.targetX += player.speed;
+  player.x += (player.targetX - player.x) * 0.22;
+  const margin = player.w/2 + 6;
+  player.x = Math.max(margin, Math.min(W - margin, player.x));
+  player.targetX = Math.max(margin, Math.min(W - margin, player.targetX));
+  player.bob += 0.18;
+
+  spawnTimer++;
+  if (spawnTimer >= spawnInterval) {
+    spawnTimer = 0;
+    if (Math.random() < obstacleChance) {
+      spawnObstacle();
+      if (doubleObstacle) spawnObstacle();
+      if (tripleObstacle) spawnObstacle();
+    } else {
+      spawnItem();
+    }
+    if (Math.random() < 0.18) spawnItem();
+  }
+
+  if (magnetActive) {
+    items.forEach(it => {
+      const dx = player.x - it.x;
+      const dy = player.y - it.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 180 && dist > 1) {
+        it.x += (dx / dist) * 3.5;
+        it.y += (dy / dist) * 2.5;
+      }
+    });
+  }
+
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    it.y += speed;
+    it.wobble += 0.1;
+    const px = player.x - player.w/2;
+    const py = player.y - player.h/2;
+    if (rectCircleCollide(px, py, player.w, player.h, it.x, it.y, it.r * 0.85)) {
+      score += it.value;
+      createBurst(it.x, it.y, it.color);
+      items.splice(i, 1);
+      updateHUD();
+      if (score >= GOAL) { endGame(true, 'goal'); return; }
+      continue;
+    }
+    if (it.y > H + 60) items.splice(i, 1);
+  }
+
+  for (let i = obstacles.length - 1; i >= 0; i--) {
+    const ob = obstacles[i];
+    ob.y += ob.speed;
+    const px = player.x - player.w/2;
+    const py = player.y - player.h/2;
+    if (rectCircleCollide(px, py, player.w, player.h, ob.x, ob.y, ob.w * 0.42)) {
+      if (shieldActive) {
+        shieldActive = false;
+        createBurst(ob.x, ob.y, '#e0c060', 18);
+        obstacles.splice(i, 1);
+        continue;
+      }
+      lives--;
+      createBurst(ob.x, ob.y, '#b3422e', 14);
+      obstacles.splice(i, 1);
+      updateHUD();
+      if (lives <= 0) { endGame(false, 'lives'); return; }
+      obstacles = obstacles.filter(o => o.y < 0 || Math.abs(o.y - player.y) > 140);
+      continue;
+    }
+    if (ob.y > H + 60) obstacles.splice(i, 1);
+  }
+
+  if (elapsedSeconds >= MAX_TIME) { endGame(false, 'time'); return; }
+
+  updateParticles();
+  draw();
+
+  animationId = requestAnimationFrame(gameLoop);
+}
+
+// ================= PARTÍCULAS =================
+function createBurst(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const sp = 1.5 + Math.random() * 3.5;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * sp,
+      vy: Math.sin(angle) * sp - 1,
+      life: 1,
+      color,
+      size: 2 + Math.random() * 4
+    });
+  }
+}
+function updateParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.12;
+    p.life -= 0.025;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+// ================= DESENHO =================
+function draw() {
+  // ===== FUNDO DA PISTA AGORA CLARO =====
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#e8dcc8');
+  grad.addColorStop(0.5, '#f0e6d6');
+  grad.addColorStop(1, '#ddd0b8');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Linhas da estrada (mais escuras para aparecer no fundo claro)
+  ctx.strokeStyle = 'rgba(139,110,46,0.35)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([40, 40]);
+  ctx.lineDashOffset = -(frameCount * speed * 1.5) % 80;
+  for (let lane = 1; lane <= 3; lane++) {
+    const lx = (W / 4) * lane;
+    ctx.beginPath();
+    ctx.moveTo(lx, 0);
+    ctx.lineTo(lx, H);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Padrão decorativo (mais escuro para aparecer no fundo claro)
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  ctx.fillStyle = '#8b6e2e';
+  for (let i = 0; i < 6; i++) {
+    const cx = (i % 3) * (W/3) + W/6;
+    const cy = Math.floor(i/3) * (H/2) + H/4 + Math.sin(frameCount*0.01 + i)*20;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 60, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  if (magnetActive) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(196,154,60,0.25)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 180, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  items.forEach(it => {
+    const wob = Math.sin(it.wobble) * 4;
+    ctx.save();
+    ctx.translate(it.x, it.y + wob);
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, it.r + 10);
+    g.addColorStop(0, it.color + '88');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, it.r + 10, 0, Math.PI*2);
+    ctx.fill();
+    ctx.font = '34px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(it.emoji, 0, 2);
+    ctx.restore();
+  });
+
+  obstacles.forEach(ob => {
+    ctx.save();
+    ctx.translate(ob.x, ob.y);
+    ctx.rotate(Math.sin(frameCount * 0.1 + ob.x) * 0.3);
+    const g = ctx.createRadialGradient(0,0,2,0,0,ob.w);
+    g.addColorStop(0, 'rgba(179,66,46,0.5)');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0,0,ob.w,0,Math.PI*2);
+    ctx.fill();
+    ctx.font = '38px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ob.emoji, 0, 2);
+    ctx.restore();
+  });
+
+  particles.forEach(p => {
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  const bobY = Math.sin(player.bob) * 3;
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.beginPath();
+  ctx.ellipse(player.x, player.y + player.h/2 - 4, player.w*0.42, 8, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  if (shieldActive) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(224,192,96,0.9)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(player.x, player.y + bobY, 52, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(player.x, player.y + bobY);
+  const bodyGrad = ctx.createLinearGradient(0, -player.h/2, 0, player.h/2);
+  bodyGrad.addColorStop(0, '#e05a3a');
+  bodyGrad.addColorStop(1, '#b3422e');
+  ctx.fillStyle = bodyGrad;
+  ctx.beginPath();
+  ctx.roundRect(-player.w/2, -player.h/2, player.w, player.h, 14);
+  ctx.fill();
+
+  ctx.fillStyle = '#6b3f1f';
+  ctx.beginPath();
+  ctx.arc(0, -player.h/2 - 14, 18, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = '#1a0f08';
+  ctx.beginPath();
+  ctx.arc(0, -player.h/2 - 22, 20, Math.PI, Math.PI*2);
+  ctx.fill();
+  for (let a = 0; a < 5; a++) {
+    ctx.beginPath();
+    ctx.arc(-16 + a*8, -player.h/2 - 30, 7, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(-6, -player.h/2 - 14, 4, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6, -player.h/2 - 14, 4, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#0b1812';
+  ctx.beginPath(); ctx.arc(-6, -player.h/2 - 14, 2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6, -player.h/2 - 14, 2, 0, Math.PI*2); ctx.fill();
+
+  ctx.strokeStyle = '#0b1812';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -player.h/2 - 8, 6, 0.15*Math.PI, 0.85*Math.PI);
+  ctx.stroke();
+
+  ctx.fillStyle = '#6b3f1f';
+  ctx.beginPath();
+  ctx.ellipse(player.w/2 + 4, -player.h/2 + 6 + Math.sin(player.bob*1.5)*3, 8, 14, -0.4, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#c49a3c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-player.w/2 + 8, -6);
+  ctx.lineTo(player.w/2 - 8, -6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-player.w/2 + 8, 6);
+  ctx.lineTo(player.w/2 - 8, 6);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    if (typeof r === 'number') r = [r, r, r, r];
+    this.beginPath();
+    this.moveTo(x + r[0], y);
+    this.lineTo(x + w - r[1], y);
+    this.quadraticCurveTo(x + w, y, x + w, y + r[1]);
+    this.lineTo(x + w, y + h - r[2]);
+    this.quadraticCurveTo(x + w, y + h, x + w - r[2], y + h);
+    this.lineTo(x + r[3], y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - r[3]);
+    this.lineTo(x, y + r[0]);
+    this.quadraticCurveTo(x, y, x + r[0], y);
+    this.closePath();
+    return this;
+  };
+}
+
+// ================= FIM DE JOGO =================
+function endGame(victory, reason) {
+  gameRunning = false;
+  if (animationId) cancelAnimationFrame(animationId);
+
+  const earned = Math.floor(score);
+  coins += earned;
+  saveData();
+  updateCoinsUI();
+
+  if (victory) {
+    endTitle.textContent = '🏆 Vitória!';
+    endScore.textContent = Math.floor(score) + ' pts';
+    endMessage.textContent = `Parabéns! Você atingiu a meta de ${GOAL} pontos e chegou ao quilombo. A resistência negra é força e inspiração! ✊🏿`;
+  } else {
+    endTitle.textContent = 'Fim da Corrida';
+    endScore.textContent = Math.floor(score) + ' pts';
+    if (reason === 'lives') {
+      endMessage.textContent = `As correntes da opressão te pegaram no nível ${level}. Levante-se e tente novamente! Faltaram ${GOAL - Math.floor(score)} pontos para a meta.`;
+    } else {
+      endMessage.textContent = `O tempo acabou no nível ${level}. A dificuldade cresceu demais! Você fez ${Math.floor(score)} de ${GOAL} pontos. Tente de novo!`;
+    }
+  }
+  endScreen.classList.remove('hidden');
+}
+
+// ================= INICIALIZAÇÃO =================
+loadData();
+updateCoinsUI();
+</script>
+</body>
+</html>

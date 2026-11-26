@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ecos da Memória</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ead9;--fg:#2a1d12;--panel:#fff8e8;--line:#2a1d12;--ac:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17110c;--fg:#f5e9d3;--panel:#241a12;--line:#f5e9d3;--ac:#f2a541}}
+:root[data-theme="dark"]{--bg:#17110c;--fg:#f5e9d3;--panel:#241a12;--line:#f5e9d3;--ac:#f2a541}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;box-sizing:border-box}
+#game{position:relative;width:min(100%,960px);aspect-ratio:16/9;border:3px solid var(--line);background:#000;overflow:hidden}
+canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+#hud{position:absolute;top:0;left:0;right:0;padding:6px 8px;background:linear-gradient(#000b,#0000);display:flex;justify-content:space-between;font:clamp(6px,1.4vw,10px) 'Press Start 2P',monospace;color:#fff;text-shadow:1px 1px 0 #000;pointer-events:none}
+#toast{position:absolute;top:28px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:6px 12px;font:clamp(7px,1.5vw,11px) 'Press Start 2P',monospace;text-align:center;line-height:1.6;display:none;max-width:90%}
+.ov{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;padding:8px;box-sizing:border-box}
+.ov.c{align-items:center;background:#000a}
+.ov.on{display:flex}
+.box{background:var(--panel);color:var(--fg);border:3px solid var(--line);padding:10px 14px;width:100%;max-width:640px;max-height:100%;overflow:auto;box-shadow:4px 4px 0 #0006;font-size:clamp(12px,2.1vw,16px);box-sizing:border-box}
+.box h2,.box h3{font-family:'Press Start 2P',monospace;line-height:1.5;margin:0 0 8px;color:var(--ac)}
+.box h2{font-size:clamp(13px,2.8vw,20px)}.box h3{font-size:clamp(9px,1.8vw,12px)}
+.box p{margin:0 0 8px}.s{opacity:.7;font-size:.85em}
+button{font:600 clamp(12px,2vw,15px) system-ui,sans-serif;padding:10px 14px;border:3px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;margin:4px 6px 0 0;touch-action:manipulation}
+button:hover,button:focus-visible{background:var(--ac);color:#fff;outline:none}
+#qf{min-height:1.5em;margin-top:8px}
+#pad{display:none;gap:8px;width:min(100%,960px)}
+#pad button{flex:1;margin:0;padding:16px 0;font-size:20px;user-select:none;-webkit-user-select:none}
+#pad #ba{flex:2;font-size:15px}
+@media(pointer:coarse){#pad{display:flex}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="cv"></canvas>
+<div id="hud"><span id="hw"></span><span id="hf"></span></div>
+<div id="toast"></div>
+<div class="ov c on" id="title"><div class="box">
+<h2>Ecos da Memória</h2>
+<p>Você é um(a) jovem visitante em um museu dedicado à História e Cultura Afro-Brasileira. Ao se aproximar das obras, elas ganham voz e contam suas histórias.</p>
+<p>Inspecione todas as obras de cada ala, junte os <b>Fragmentos de Memória</b> e responda ao desafio da porta para chegar à saída.</p>
+<p class="s">Setas ou A/D para andar · E, Espaço ou Enter para inspecionar · No celular, use os botões abaixo do jogo.</p>
+<button id="start">Entrar no museu</button>
+</div></div>
+<div class="ov" id="dlg"><div class="box"><h3 id="dt"></h3><p id="dx"></p><p class="s">E / Espaço / toque para continuar</p></div></div>
+<div class="ov c" id="quiz"><div class="box"><h3>Desafio da porta</h3><p id="qq"></p><div id="qo"></div><p id="qf"></p></div></div>
+<div class="ov c" id="end"><div class="box">
+<h2>Memória restaurada</h2>
+<p id="et"></p>
+<p>Cada obra que você ouviu é uma história de ciência, resistência e criação que segue viva no Brasil de hoje. Lembrar é um jeito de manter essas histórias andando.</p>
+<button id="again">Visitar de novo</button>
+</div></div>
+</div>
+<div id="pad"><button id="bl" aria-label="Esquerda">◀</button><button id="br" aria-label="Direita">▶</button><button id="ba">Inspecionar</button></div>
+
+<script>
+const WINGS=[
+{name:"ALA 1 · Grandes Reinos Africanos",sub:"Ancestralidade e riqueza",wall:"#d9a441",floor:"#7a4a24",acc:"#b5301f",trim:"#8a5a14",
+items:[
+{x:100,k:"hall",t:"Universidade de Sankore",txt:"Em Timbuktu, no Império do Mali, a mesquita-universidade de Sankore reuniu estudiosos de astronomia, matemática, direito e teologia entre os séculos XIV e XVI. A cidade guardava uma enorme coleção de manuscritos, muitos preservados até hoje por famílias locais."},
+{x:240,k:"crown",t:"Mansa Musa, o imperador do ouro",txt:"Governante do Mali no século XIV, Mansa Musa ficou famoso pela peregrinação a Meca, em 1324. Segundo relatos da época, distribuiu tanto ouro pelo caminho que o valor do metal caiu em regiões por onde passou."},
+{x:380,k:"bronze",t:"Bronzes do Reino do Benin",txt:"Os artesãos do Reino do Benin, onde hoje é a Nigéria, modelavam placas e cabeças em bronze e latão pela técnica da cera perdida. Essas obras registravam a história da corte e dos reis, chamados de Oba."},
+{x:520,k:"statue",t:"Rainha Njinga (Nzinga)",txt:"No século XVII, Njinga Mbande governou Ndongo e Matamba, no território da atual Angola. Hábil diplomata e estrategista, negociou e lutou por décadas contra o avanço português e o tráfico de pessoas escravizadas."}],
+qs:[
+{q:"Em qual cidade africana ficava a Universidade de Sankore?",o:["Lagos","Timbuktu","Cairo"],a:1,e:"Timbuktu, no antigo Império do Mali."},
+{q:"Que técnica os artesãos do Benin usavam para fundir bronze?",o:["Cera perdida","Moldagem em barro cru","Impressão a vapor"],a:0,e:"A cera perdida: o molde de cera é coberto de argila e depois derretido."}]},
+{name:"ALA 2 · A Travessia e a Resistência",sub:"Força e luta pela liberdade",wall:"#2c3445",floor:"#15181f",acc:"#9fb3c8",trim:"#1b2130",
+items:[
+{x:90,k:"boat",c:"#6b4a2b",t:"A Travessia do Atlântico",txt:"Entre os séculos XVI e XIX, milhões de africanos foram sequestrados e levados à força para as Américas. O Brasil recebeu o maior número de pessoas escravizadas do continente e foi o último país das Américas a abolir a escravidão, em 1888."},
+{x:210,k:"hut",t:"Quilombo dos Palmares",txt:"Na Serra da Barriga, em Alagoas, Palmares abrigou milhares de pessoas que fugiram da escravidão no século XVII. Zumbi foi seu grande líder, morto em 20 de novembro de 1695. Segundo a tradição, Dandara, guerreira de Palmares, preferiu a morte a voltar ao cativeiro."},
+{x:330,k:"scroll",t:"Luiz Gama",txt:"Nascido livre em Salvador, em 1830, Luiz Gama foi vendido ilegalmente como escravizado aos 10 anos. Aprendeu a ler sozinho, tornou-se advogado sem diploma e libertou centenas de pessoas nos tribunais. É lembrado como o “patrono da abolição”."},
+{x:450,k:"boat",c:"#c9a34a",t:"Dragão do Mar",txt:"Francisco José do Nascimento, o Dragão do Mar, era jangadeiro no Ceará. Em 1881, liderou os jangadeiros que se recusaram a levar pessoas escravizadas aos navios. O Ceará aboliu a escravidão em 1884, quatro anos antes do restante do país."},
+{x:570,k:"drum",t:"Capoeira e religiões de matriz africana",txt:"Disfarçada de dança e jogo, a capoeira guardou técnicas de luta e identidade. Já o candomblé e outras religiões de matriz africana preservaram línguas, músicas e saberes. Resistir também era manter a cultura viva."}],
+qs:[
+{q:"Em que data se celebra o Dia da Consciência Negra?",o:["13 de maio","20 de novembro","7 de setembro"],a:1,e:"20 de novembro, data ligada à morte de Zumbi dos Palmares."},
+{q:"Quem liderou os jangadeiros que se recusaram a embarcar pessoas escravizadas?",o:["Dragão do Mar","Luiz Gama","Zumbi"],a:0,e:"Foi o Dragão do Mar, no Ceará, em 1881."}]},
+{name:"ALA 3 · Legado Vivo",sub:"Do passado ao presente",wall:"#2fb8a6",floor:"#4a2b6b",acc:"#ffd23f",trim:"#1f8a7c",
+items:[
+{x:90,k:"book",c:"#e76f51",t:"Palavras que viajaram",txt:"O português do Brasil tem muitas palavras de origem africana, vindas do quimbundo, do iorubá e de outras línguas: caçula, moleque, cafuné, dengo, samba, fubá, quitanda. Falamos a África todos os dias."},
+{x:210,k:"food",t:"Sabores com dendê",txt:"O acarajé, o vatapá e o uso do dendê chegaram com a cultura afro-brasileira. O ofício das baianas de acarajé é Patrimônio Cultural do Brasil desde 2005."},
+{x:330,k:"vinyl",t:"Ritmos do Brasil",txt:"O samba nasceu de raízes afro-brasileiras, entre rodas, terreiros e festas. Pixinguinha, Cartola e Dona Ivone Lara ajudaram a construir sua história. A roda de capoeira é Patrimônio da Humanidade pela UNESCO desde 2014."},
+{x:450,k:"frame",t:"Ciência e conhecimento",txt:"Milton Santos, um dos maiores geógrafos do mundo, recebeu o prêmio Vautrin Lud em 1994. Enedina Alves Marques, formada em 1945, foi a primeira engenheira negra do Brasil."},
+{x:570,k:"book",c:"#264653",t:"Literatura que denuncia e inspira",txt:"Em “Quarto de Despejo” (1960), Carolina Maria de Jesus contou a vida na favela do Canindé, em São Paulo. O livro foi traduzido para vários idiomas. Machado de Assis, descendente de pessoas escravizadas, foi o primeiro presidente da Academia Brasileira de Letras."}],
+qs:[
+{q:"Qual destas palavras tem origem africana?",o:["Janela","Estrada","Caçula"],a:2,e:"“Caçula” vem do quimbundo."},
+{q:"Quem escreveu “Quarto de Despejo”?",o:["Clarice Lispector","Carolina Maria de Jesus","Cecília Meireles"],a:1,e:"Carolina Maria de Jesus, em 1960."}]}
+];
+const $=i=>document.getElementById(i),cv=$("cv"),x=cv.getContext("2d");
+cv.width=400;cv.height=225;
+const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+const GY=176,BASE=184,PH=14,RW=760,TOTAL=WINGS.reduce((n,w)=>n+w.items.length,0);
+let wi=0,qi=0,passed=false,S="title",px=30,face=1,t=0,wt=0,frag=0,K={},cur=null,tt,ac;
+
+const OUT="#1a1209",SKY=["#f6c177","#1d2a4a","#7fd6ff"],SUN=["#fff3b0","#fff","#fff"];
+const sh=h=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*.7).toString(16).padStart(2,"0")).join("");
+const D={g:"#f2c14e",G:"#9a7b1d",w:"#f1e3c0",d:"#3b2a1a",n:"#8a5a2b",N:"#6b4a2b",s:"#a8754a",S:"#7a4a1c",r:"#d1495b",l:"#2b6cb0",k:"#2a2a35",y:"#f2a541",u:"#8c4a12",e:"#2a1d12",v:"#6a994e"};
+function spr(m,P,ox,oy,fl){const h=m.length,w=m[0].length,g=(i,j)=>{if(j<0||j>=w||i<0||i>=h)return false;const c=m[i][fl?w-1-j:j];return c!="."&&c};
+for(let i=-1;i<=h;i++)for(let j=-1;j<=w;j++)if(!g(i,j)&&(g(i-1,j)||g(i+1,j)||g(i,j-1)||g(i,j+1)))R(ox+j,oy+i,1,1,OUT);
+for(let i=0;i<h;i++)for(let j=0;j<w;j++){const c=g(i,j);if(c)R(ox+j,oy+i,1,1,P[c]||"#f0f")}}
+const HB=["..ssssssss..",".ssssssssss.",".ssksssskss.",".sssssSSsss.",".ssssssssss.","..sssrrsss..","...ssssss...","..wwwwwwww..",".wwwwwwwwww.",".wwwwwwwwww."];
+const FR=["llllllllllll","lllllkkkklll","llllkkkkkkll","llllksssskll","llllssssssll","lllllssssll l".replace(" ",""),"llyyyyyyyyll","lyyyyyyyyyyl","yyyyyyyyyyyy"].map(r=>"gG"+r+"Gg");FR.unshift("g".repeat(16));FR.push("g".repeat(16));
+const SP={
+hall:{a:"#d9a85c",m:[".a..a.aa.a..a.",".a..aaaaaa..a.","aaaaaaaaaaaaaa","abaaabbbbaaaba","abaaabddbaaaba","aaaaabddbaaaaa","abaaabddbaaaba","aaaaaaddaaaaaa","bbbbbbbbbbbbbb"]},
+crown:{a:"#f2c14e",o:{s:"#8d5524",S:"#6b3c14",k:"#111"},m:["..g..gg..g..",".gggggggggg.",".gGggrrggGg.",...HB]},
+bronze:{a:"#b5651d",o:{s:"#b5651d",S:"#8c4a12",w:"#a35a18",r:"#8c4a12",k:"#5a3410"},m:["...ssssss...","..ssssssss..",".uuuuuuuuuu.",...HB]},
+statue:{a:"#b5301f",o:{s:"#9a6232",S:"#6b3c14",w:"#b5301f",k:"#111"},m:["..kkkkkkkk..",".kkgkkkkgkk.",".kkkkkkkkkk.",...HB]},
+boat:{a:"#6b4a2b",m:[".......e........",".......ewwww....",".......ewwwwww..",".......ewwwwwww.",".......ewwwwww..",".......ewwwww...",".......e........","aaaaaaaaaaaaaaaa",".abbbbbbbbbbbba.","..abbbbbbbbbba..","...aaaaaaaaaa..."]},
+hut:{a:"#8a5a2b",m:[".......gg.......",".....gggggg.....","...gggGggGggg...",".gggGgggggGgggg.","gggggggggggggggg",".nnnnnnnnnnnnnn.",".nNnnnnddnnnnNn.",".nnnnnnddnnnnnn.",".NNNNNNddNNNNNN."]},
+scroll:{a:"#f1e3c0",m:[".uu..........uu.","uwuwwwwwwwwwwuwu","uwuwddddwwwwwuwu","uwuwwwwwwwwwwuwu","uwuwdddddddwwuwu","uwuwwwwwwwwwwuwu",".uu..........uu."]},
+drum:{a:"#8a5a2b",m:[".nnnnnnnnnn.","nwwwwwwwwwwn",".nnnnnnnnnn.",".nbrnbrnbrn.",".nrbnrbnrbn.",".nbrnbrnbrn.","..nrbnrbnb..","..nnnnnnnn..","...uu..uu..."]},
+book:{a:"#e76f51",m:["bbaaaaaaaaaa","bbaaggggggaa","bbaaaaaaaaaa","bbaawwwwwaaa","bbaaaaaaaaaa","bbaawwwwaaaa","bbaaaaaaaaaa","wwwwwwwwwwww","wwwwwwwwwwww"]},
+food:{a:"#d1495b",m:["....yyyyyy....","..yyyuyyyuyy..",".yyyyyyyyyyyy.",".yyuyyyyyyuyy.","..vvvvvvvvvv..","..aaaaaaaaaa..",".aaaaaaaaaaaa.",".awawawawawaa.","..aaaaaaaaaa..","...aaaaaaaa..."]},
+vinyl:{a:"#e63946",m:[".....kkkkkk.....","...kkkkkkkkkk...","..kkkkkkkkkkkk..",".kkkgkkkkkkkkkk.",".kkkkkkaakkkkkk.","kkkkkkaaaakkkkkk","kkkkkkaawakkkkkk","kkkkkkaaaakkkkkk",".kkkkkkaakkkkkk.",".kkkkkkkkkkkkkk.","..kkkkkkkkkkkk..","...kkkkkkkkkk...",".....kkkkkk....."]},
+frame:{a:"#2b6cb0",m:FR}};
+const PP={h:"#1b1b1b",s:"#a0622d",e:"#111",t:"#e76f51",p:"#264653",f:"#f1e3c0"};
+const PB=["...hhhhhh...","..hhhhhhhh..",".hhhhhhhhhh.",".hhsssssshh.","..sesssses..","...ssssss...","....ssss....","..tttttttt..",".stttttttts.",".stttttttts.","..tttttttt..","..pppppppp..","..pppppppp.."];
+const LG=[["..ppp..ppp..","..ppp..ppp..","..fff..fff..","..fff..fff.."],["..ppp..ppp..","..pp....ppp.","..ff....fff.","..ff....fff."],["..ppp..ppp..",".ppp....pp..",".fff....ff..",".fff....ff.."]];
+
+function draw(){
+const w=WINGS[wi],cam=Math.max(0,Math.min(RW-400,px-200));
+R(0,0,400,GY,w.wall);R(0,GY-34,400,34,"#00000022");R(0,GY-35,400,1,"#ffffff33");
+const off=(cam*.6)%190;
+for(let i=-1;i<4;i++){const wx=Math.round(i*190+95-off);
+R(wx-14,30,28,60,w.trim);R(wx-11,33,22,54,SKY[wi]);R(wx+3,40,6,6,SUN[wi]);R(wx-8,62,5,2,"#fff8");
+R(wx-14,30,4,4,w.wall);R(wx+10,30,4,4,w.wall);R(wx-1,33,2,54,w.trim);R(wx-11,58,22,2,w.trim);R(wx-16,90,32,3,w.trim)}
+for(let k=0;k<5;k++){const c=Math.round(k*190-cam);if(c<-20||c>420)continue;
+R(c-7,0,14,GY,"#00000030");R(c-7,0,3,GY,"#ffffff30");R(c-10,0,20,8,w.trim);R(c-9,8,18,2,"#0004");R(c-10,GY-8,20,8,w.trim)}
+R(0,0,400,12,w.trim);R(0,12,400,1,"#0006");
+for(let i=-1;i<22;i++){const wx=i*20-cam%20;R(wx+7,3,6,6,w.acc);R(wx+9,5,2,2,w.trim)}
+R(0,GY,400,49,w.floor);R(0,GY-3,400,3,w.trim);R(0,GY,400,1,"#0005");
+for(let r=0;r<4;r++)for(let c=-1;c<18;c++)if((c+Math.floor(cam/24)+r)%2)R(c*24-cam%24,GY+1+r*12,24,12,"#ffffff1c");
+x.globalAlpha=.1;x.fillStyle="#fff";
+w.items.forEach(it=>{const c=it.x-cam;x.beginPath();x.moveTo(c-4,12);x.lineTo(c+4,12);x.lineTo(c+30,GY+8);x.lineTo(c-30,GY+8);x.fill()});
+x.globalAlpha=1;
+let near=null,ny=0;
+w.items.forEach(it=>{
+const c=it.x-cam,s=SP[it.k],m=s.m,a=it.c||s.a,y=BASE-PH;
+it.P=it.P||{...D,a,b:sh(a),...(s.o||{})};
+R(c-12,BASE+1,24,3,"#0004");R(c-10,y,20,PH+1,OUT);R(c-9,y+1,18,PH-1,"#e8dcc4");R(c-9,y+1,18,2,"#fff");R(c+5,y+3,4,PH-3,"#0002");
+const ox=Math.round(c-m[0].length/2),oy=y-m.length;spr(m,it.P,ox,oy);
+if(!it.seen&&Math.floor(t*3)%2){const ty=oy-9;R(c-1,ty,3,3,"#ffd23f");R(c-3,ty+1,7,1,"#ffd23f");R(c,ty-2,1,7,"#ffd23f")}
+if(Math.abs(px-it.x)<24){near=it;ny=oy-18}});
+const dx=Math.round(RW-44-cam),open=passed;
+R(dx-4,GY-58,36,66,OUT);R(dx-2,GY-56,32,64,"#6b4a2b");R(dx,GY-54,28,62,open?"#fff3b0":"#8a5a2b");
+if(open){R(dx+4,GY-50,20,54,"#fffbe0");R(dx+10,GY-50,8,54,"#fff")}
+else{R(dx+2,GY-52,11,26,"#6b4a2b");R(dx+15,GY-52,11,26,"#6b4a2b");R(dx+2,GY-22,11,26,"#6b4a2b");R(dx+15,GY-22,11,26,"#6b4a2b");R(dx+10,GY-26,8,8,OUT);R(dx+11,GY-25,6,6,"#f2c14e");R(dx+13,GY-23,2,2,OUT)}
+R(dx-4,GY-70,36,11,OUT);R(dx-2,GY-68,32,8,w.acc);x.fillStyle="#fff";x.font="bold 7px monospace";x.fillText(wi==2?"SAÍDA":"ALA "+(wi+2),dx+1,GY-61);
+if(Math.abs(px-(RW-30))<34&&!near){near="door";ny=GY-84}
+const fy=GY+22,sx=Math.round(px-cam),moving=K.l||K.r,fr=moving?[0,1,0,2][Math.floor(wt*8)%4]:0;
+R(sx-7,fy+1,14,3,"#0005");spr(PB.concat(LG[fr]),PP,sx-6,fy-17,face<0);
+if(near&&S=="play"){const nx=near=="door"?dx+14:near.x-cam,by=ny+Math.round(Math.sin(t*6)*1.5);
+R(nx-8,by-1,16,15,OUT);R(nx-7,by,14,13,"#fff");R(nx-2,by+13,4,3,OUT);R(nx-1,by+13,2,2,"#fff");x.fillStyle="#000";x.font="bold 9px monospace";x.fillText("E",nx-3,by+10)}
+cur=near}
+
+function beep(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="square";g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function toast(m,ms=2200){const e=$("toast");e.textContent=m;e.style.display="block";clearTimeout(tt);tt=setTimeout(()=>e.style.display="none",ms)}
+function hud(){$("hw").textContent=WINGS[wi].name.split(" · ")[0];$("hf").textContent="FRAGMENTOS "+frag+"/"+TOTAL}
+function show(id,on){$(id).classList.toggle("on",on)}
+function announce(){toast(WINGS[wi].name+" — "+WINGS[wi].sub,3200);hud()}
+
+function act(){
+if(S=="dlg"){show("dlg",false);S="play";return}
+if(S!="play"||!cur)return;
+const w=WINGS[wi];
+if(cur=="door"){
+const n=w.items.filter(i=>!i.seen).length;
+if(passed){next()}else if(!n){openQuiz()}else toast("Faltam "+n+" obra(s) para inspecionar nesta ala.")
+return}
+$("dt").textContent=cur.t;$("dx").textContent=cur.txt;show("dlg",true);S="dlg";
+if(!cur.seen){cur.seen=true;frag++;beep(660,.12);setTimeout(()=>beep(880,.15),120);hud();toast("+1 Fragmento de Memória",1800)}
+}
+function openQuiz(){qi=0;S="quiz";show("quiz",true);askQ()}
+function askQ(){const q=WINGS[wi].qs[qi];$("qq").textContent=q.q;$("qf").textContent="";const o=$("qo");o.innerHTML="";
+q.o.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>ans(i,b);o.append(b)})}
+function ans(i,b){const q=WINGS[wi].qs[qi];
+if(i==q.a){beep(784,.15);$("qf").textContent="✔ "+q.e;[...$("qo").children].forEach(e=>e.disabled=true);
+setTimeout(()=>{qi++;if(qi>=WINGS[wi].qs.length){passed=true;show("quiz",false);S="play";toast("A porta se abriu! Siga para a próxima sala.",2800)}else askQ()},1700)}
+else{beep(180,.2);b.disabled=true;$("qf").textContent="Quase! Releia a placa da obra e tente outra vez."}}
+function next(){wi++;if(wi>=WINGS.length){S="end";$("et").textContent="Você reuniu "+frag+" de "+TOTAL+" Fragmentos de Memória e abriu a saída do museu.";show("end",true);return}
+px=30;passed=false;announce()}
+function start(){WINGS.forEach(w=>w.items.forEach(i=>i.seen=false));wi=0;frag=0;px=30;passed=false;S="play";show("title",false);show("end",false);announce()}
+
+$("start").onclick=()=>{$("start").blur();start()};
+$("again").onclick=()=>{$("again").blur();start()};
+$("dlg").onclick=act;
+addEventListener("keydown",e=>{
+if(e.target.tagName=="BUTTON")return;
+const k=e.key.toLowerCase();
+if(k=="arrowleft"||k=="a")K.l=1;else if(k=="arrowright"||k=="d")K.r=1;
+else if(k=="e"||k==" "||k=="enter"){if(!e.repeat)act()}else return;
+e.preventDefault()});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k=="arrowleft"||k=="a")K.l=0;if(k=="arrowright"||k=="d")K.r=0});
+[["bl","l"],["br","r"]].forEach(([id,k])=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();K[k]=1};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>K[k]=0))});
+$("ba").onpointerdown=e=>{e.preventDefault();act()};
+
+let last=performance.now();
+(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;t+=dt;
+if(S=="play"){const m=(K.r?1:0)-(K.l?1:0);if(m){px=Math.max(14,Math.min(RW-14,px+m*85*dt));face=m;wt+=dt}}
+draw();requestAnimationFrame(loop)})(last);
+hud();
+</script>
+</body>
+</html>
